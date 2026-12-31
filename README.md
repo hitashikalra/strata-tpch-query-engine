@@ -10,6 +10,7 @@ Strata is a compact C++20 analytical query-engine project. It loads TPC-H pipe-d
 - Q6: date, discount, and quantity filtering with a parallel partitioned scan and per-thread partial aggregation.
 - Q14: build a part-key lookup table, join qualifying lineitems to parts, and compute promotional revenue percentage.
 - CMake build, CTest smoke tests, TPC-H data preparation helper, and repeatable timing harness.
+- Optional DuckDB reference-result validation.
 - GitHub Actions build and test workflow.
 
 ## Scope and limitations
@@ -56,9 +57,20 @@ python tools/benchmark.py --binary build/strata --data-dir data --query Q6 --thr
 
 The harness records each wall-clock duration, median/min/max, platform, command, and query output. Timing includes process startup and data loading; it is not a kernel-only measurement. Use the same data scale, compiler, build flags, machine, and thread count when comparing runs. No benchmark results are published in this repository yet.
 
+## Reference validation against DuckDB
+
+Install the optional dependency and compare the three implemented query results against DuckDB:
+
+```bash
+python -m pip install -r requirements-optional.txt
+python tools/compare_duckdb.py --binary build/strata --data-dir data --threads 4
+```
+
+The validator checks Q1 grouped rows and Q6/Q14 numeric results within a configurable floating-point tolerance. This validates result equivalence for the supplied data; it is not a performance comparison.
+
 ## Tests
 
-CTest runs CLI smoke tests and synthetic fixtures that check Q1 output, Q6 revenue, and Q14 promotional revenue percentage. These fixtures validate a small set of known cases; they are not a substitute for full TPC-H reference-result validation.
+CTest runs CLI smoke tests and synthetic fixtures that check Q1 aggregates, Q6 revenue, and Q14 promotional revenue percentage. These fixtures validate a small set of known cases; use the DuckDB validator above for reference-result checks on generated TPC-H data.
 
 ## License
 

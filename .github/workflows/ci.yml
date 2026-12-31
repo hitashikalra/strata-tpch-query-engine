@@ -19,4 +19,4 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
       - name: Python tool syntax
-        run: python -m py_compile tools/prepare_data.py tools/benchmark.py
+        run: python -m py_compile tools/prepare_data.py tools/benchmark.py tools/compare_duckdb.py
