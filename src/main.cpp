@@ -4,11 +4,11 @@
 namespace {
 
 void print_usage(std::ostream& output) {
-    output << "Strata query engine\\n"
-           << "Usage: strata [--help] [--version]\\n\\n"
-           << "Options:\\n"
-           << "  --help       Show this help message\\n"
-           << "  --version    Show the program version\\n";
+    output << "Strata query engine\n"
+           << "Usage: strata [--help] [--version]\n\n"
+           << "Options:\n"
+           << "  --help       Show this help message\n"
+           << "  --version    Show the program version\n";
 }
 
 }  // namespace
@@ -21,11 +21,11 @@ int main(int argc, char* argv[]) {
     }
 
     if (std::string_view{argv[1]} == "--version") {
-        std::cout << "strata 0.1.0\\n";
+        std::cout << "strata 0.1.0\n";
         return 0;
     }
 
-    std::cerr << "Unknown argument: " << argv[1] << '\\n';
+    std::cerr << "Unknown argument: " << argv[1] << '\n';
     print_usage(std::cerr);
     return 2;
 }
