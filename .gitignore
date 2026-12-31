@@ -1,0 +1,20 @@
+# CMake build output
+/build/
+/cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+Makefile
+compile_commands.json
+
+# Generated TPC-H data and local benchmark output
+/data/generated/
+/results/local/
+*.tbl
+*.parquet
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
