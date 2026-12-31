@@ -36,4 +36,12 @@ jobs:
       - name: Generate TPC-H SF 0.01 data with DuckDB dbgen
         run: python tools/generate_duckdb_tpch.py --scale 0.01 --output data
       - name: Compare Q1, Q6, and Q14 with DuckDB
-        run: python tools/compare_duckdb.py --binary build/strata --data-dir data --threads 4
+        shell: bash
+        run: |
+          set +e
+          python tools/compare_duckdb.py --binary build/strata --data-dir data --threads 4 > validation.log 2>&1
+          status=$?
+          cat validation.log
+          echo "Validation exit code: $status" >> "$GITHUB_STEP_SUMMARY"
+          cat validation.log >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
