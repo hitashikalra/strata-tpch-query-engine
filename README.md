@@ -1,36 +1,22 @@
 # Strata — TPC-H Query Engine
 
-Strata is an experimental C++ query-engine project for learning and measuring the core systems techniques used in analytical databases.
+Strata is a compact C++20 analytical query-engine project. It loads TPC-H pipe-delimited data into column-oriented arrays and executes three query-specific analytical workloads: Q1 aggregation, Q6 filtered revenue aggregation, and Q14 promotional revenue analysis.
 
-The implementation is being built in small, testable milestones. The current repository is a command-line and build-system scaffold; it does not yet execute TPC-H queries and makes no performance claims.
+## Implemented features
 
-## Goals
+- TPC-H `.tbl` input reader for the `lineitem` and `part` tables.
+- Structure-of-arrays (SoA) storage for the lineitem columns used by the implemented queries.
+- Q1: filter by ship date, group by return flag and line status, and compute TPC-H aggregates.
+- Q6: date, discount, and quantity filtering with a parallel partitioned scan and per-thread partial aggregation.
+- Q14: build a part-key lookup table, join qualifying lineitems to parts, and compute promotional revenue percentage.
+- CMake build, CTest smoke tests, TPC-H data preparation helper, and repeatable timing harness.
+- GitHub Actions build and test workflow.
 
-- Build a compact columnar data representation.
-- Implement scan, filter, projection, aggregation, and join operators.
-- Add query execution over selected TPC-H workloads.
-- Explore vectorized processing and parallel execution.
-- Compare results and performance against a documented reference engine.
+## Scope and limitations
 
-## Development milestones
+Strata is currently a **query-specific analytical engine**, not a general SQL database. It does not parse SQL, build a general query plan, support transactions, or implement the full TPC-H suite. Scan loops are scalar C++ loops over column arrays; SIMD/vector intrinsics and a general vectorized operator pipeline are not implemented. Q6 uses CPU threads; Q1 and Q14 currently run single-threaded. The Q14 lookup is an in-memory hash table keyed by part key.
 
-1. [x] C++ project scaffold, CLI, and CMake build configuration.
-2. [ ] TPC-H data preparation and schema documentation.
-3. [ ] Columnar storage and typed column access.
-4. [ ] Scan and filter operators.
-5. [ ] Aggregation operators and Q1/Q6.
-6. [ ] Hash join and Q14.
-7. [ ] Parallel execution.
-8. [ ] Correctness checks and reproducible benchmarks.
-
-## Current implementation
-
-The `strata` executable currently supports:
-
-- `--help` / `-h`: print usage.
-- `--version`: print the project version.
-
-Query execution, TPC-H loading, and benchmark code are not implemented yet.
+This is an understandable systems project that can be extended toward a general operator pipeline. It makes no performance comparison claims until measured against a reference engine on a recorded machine and dataset.
 
 ## Build
 
@@ -42,21 +28,38 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
-Run:
+## Generate TPC-H data
+
+Install/build the official TPC-H `dbgen` utility separately, then run:
 
 ```bash
-./build/strata --help
-./build/strata --version
+python tools/prepare_data.py --scale 0.01 --output data
 ```
 
-## Continuous integration
+Strata expects `data/lineitem.tbl` for Q1/Q6 and `data/part.tbl` additionally for Q14. Generated data files are ignored by Git and are not included in this repository.
 
-GitHub Actions configures and builds the CMake project, then runs the CTest suite on pushes and pull requests.
+## Run queries
 
-## Correctness and performance
+```bash
+./build/strata --query Q1 --data-dir data
+./build/strata --query Q6 --data-dir data --threads 4
+./build/strata --query Q14 --data-dir data
+```
 
-Query results will be checked against a reference implementation before performance comparisons are reported. Benchmark reports will include the dataset scale, hardware, compiler, build flags, and measurement procedure. No benchmark results are claimed at this stage.
+The CLI writes a pipe-separated result header and result rows to standard output. Errors are written to standard error with a non-zero exit status.
+
+## Benchmark harness
+
+```bash
+python tools/benchmark.py --binary build/strata --data-dir data --query Q6 --threads 4 --repetitions 5 --output results/q6.json
+```
+
+The harness records each wall-clock duration, median/min/max, platform, command, and query output. Timing includes process startup and data loading; it is not a kernel-only measurement. Use the same data scale, compiler, build flags, machine, and thread count when comparing runs. No benchmark results are published in this repository yet.
+
+## Tests
+
+CTest runs CLI smoke tests and synthetic fixtures that check Q1 output, Q6 revenue, and Q14 promotional revenue percentage. These fixtures validate a small set of known cases; they are not a substitute for full TPC-H reference-result validation.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT.
