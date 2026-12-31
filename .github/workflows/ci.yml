@@ -19,4 +19,21 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
       - name: Python tool syntax
-        run: python -m py_compile tools/prepare_data.py tools/benchmark.py tools/compare_duckdb.py
+        run: python -m py_compile tools/prepare_data.py tools/benchmark.py tools/compare_duckdb.py tools/generate_duckdb_tpch.py
+  duckdb-reference-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install DuckDB reference engine
+        run: python -m pip install 'duckdb>=1.1,<2'
+      - name: Build Strata
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2
+      - name: Generate TPC-H SF 0.01 data with DuckDB dbgen
+        run: python tools/generate_duckdb_tpch.py --scale 0.01 --output data
+      - name: Compare Q1, Q6, and Q14 with DuckDB
+        run: python tools/compare_duckdb.py --binary build/strata --data-dir data --threads 4
