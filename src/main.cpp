@@ -101,7 +101,8 @@ void run_q1(const LineItemColumns& x) {
         g.discounted_price += discounted; g.charge += discounted * (1.0 + x.tax[i]);
         g.discount += x.discount[i]; ++g.count;
     }
-    std::cout << "returnflag|linestatus|sum_qty|sum_base_price|sum_disc_price|sum_charge|avg_qty|avg_price|avg_discount|count_order\n";
+    std::cout << std::setprecision(15)
+              << "returnflag|linestatus|sum_qty|sum_base_price|sum_disc_price|sum_charge|avg_qty|avg_price|avg_discount|count_order\n";
     for (const auto& [key, g] : groups) {
         const double n = static_cast<double>(g.count);
         std::cout << key.first << '|' << key.second << '|' << g.quantity << '|'
