@@ -31,7 +31,7 @@ WHERE l_shipdate >= DATE '1994-01-01' AND l_shipdate < DATE '1995-01-01'
 AND l_discount BETWEEN 0.05 AND 0.07 AND l_quantity < 24"""
 Q14 = """SELECT 100.0*SUM(CASE WHEN p_type LIKE 'PROMO%' THEN
 l_extendedprice*(1-l_discount) ELSE 0 END)/SUM(l_extendedprice*(1-l_discount))
-FROM lineitem JOIN part USING (l_partkey)
+FROM lineitem JOIN part ON lineitem.l_partkey = part.p_partkey
 WHERE l_shipdate >= DATE '1995-09-01' AND l_shipdate < DATE '1995-10-01'"""
 
 
