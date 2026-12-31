@@ -2,7 +2,7 @@
 
 Strata is an experimental C++ query-engine project for learning and measuring the core systems techniques used in analytical databases.
 
-The implementation will be built in small, testable milestones. The initial repository is only a project scaffold; it does not yet execute TPC-H queries and makes no performance claims.
+The implementation is being built in small, testable milestones. The current repository is a command-line and build-system scaffold; it does not yet execute TPC-H queries and makes no performance claims.
 
 ## Goals
 
@@ -12,20 +12,25 @@ The implementation will be built in small, testable milestones. The initial repo
 - Explore vectorized processing and parallel execution.
 - Compare results and performance against a documented reference engine.
 
-## Planned milestones
+## Development milestones
 
-1. C++ project scaffold and build configuration.
-2. TPC-H data preparation and schema documentation.
-3. Columnar storage and typed column access.
-4. Scan and filter operators.
-5. Aggregation operators and Q1/Q6.
-6. Hash join and Q14.
-7. Parallel execution.
-8. Correctness checks and reproducible benchmarks.
+1. [x] C++ project scaffold, CLI, and CMake build configuration.
+2. [ ] TPC-H data preparation and schema documentation.
+3. [ ] Columnar storage and typed column access.
+4. [ ] Scan and filter operators.
+5. [ ] Aggregation operators and Q1/Q6.
+6. [ ] Hash join and Q14.
+7. [ ] Parallel execution.
+8. [ ] Correctness checks and reproducible benchmarks.
 
-## Current status
+## Current implementation
 
-**Milestone 1: project scaffold.** The current executable supports only `--help` and `--version`. Query execution is not implemented yet.
+The `strata` executable currently supports:
+
+- `--help` / `-h`: print usage.
+- `--version`: print the project version.
+
+Query execution, TPC-H loading, and benchmark code are not implemented yet.
 
 ## Build
 
@@ -43,6 +48,10 @@ Run:
 ./build/strata --help
 ./build/strata --version
 ```
+
+## Continuous integration
+
+GitHub Actions configures and builds the CMake project, then runs the CTest suite on pushes and pull requests.
 
 ## Correctness and performance
 
