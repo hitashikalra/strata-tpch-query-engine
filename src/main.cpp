@@ -33,22 +33,14 @@ struct LineItemColumns {
 
 struct Part { int part_key{}; std::string type; };
 
-std::vector<Row> read_pipe_file(const std::filesystem::path& path) {
-    std::ifstream input(path);
-    if (!input) throw std::runtime_error("cannot open data file: " + path.string());
-    std::vector<Row> rows;
-    std::string line;
-    while (std::getline(input, line)) {
-        Row row;
-        std::stringstream stream(line);
-        std::string field;
-        while (std::getline(stream, field, '|')) row.push_back(field);
-        if (!row.empty() && row.back().empty()) row.pop_back();
-        if (!row.empty()) rows.push_back(std::move(row));
-    }
-    return rows;
+Row parse_pipe_line(const std::string& line) {
+    Row row;
+    std::stringstream stream(line);
+    std::string field;
+    while (std::getline(stream, field, '|')) row.push_back(field);
+    if (!row.empty() && row.back().empty()) row.pop_back();
+    return row;
 }
-
 template <typename T>
 T parse_number(const std::string& value, const std::string& column) {
     try {
@@ -60,27 +52,39 @@ T parse_number(const std::string& value, const std::string& column) {
 }
 
 LineItemColumns load_lineitems(const std::filesystem::path& file) {
-    const auto rows = read_pipe_file(file);
-    LineItemColumns c;
-    c.reserve(rows.size());
-    for (const auto& r : rows) {
-        if (r.size() < 13) throw std::runtime_error("lineitem row has fewer than 13 columns");
-        c.part_key.push_back(parse_number<int>(r[1], "l_partkey"));
-        c.quantity.push_back(parse_number<double>(r[4], "l_quantity"));
-        c.extended_price.push_back(parse_number<double>(r[5], "l_extendedprice"));
-        c.discount.push_back(parse_number<double>(r[6], "l_discount"));
-        c.tax.push_back(parse_number<double>(r[7], "l_tax"));
-        c.return_flag.push_back(r[8]); c.line_status.push_back(r[9]); c.ship_date.push_back(r[10]);
+    std::ifstream input(file);
+    if (!input) throw std::runtime_error("cannot open data file: " + file.string());
+    LineItemColumns columns;
+    std::string line;
+    std::size_t line_number = 0;
+    while (std::getline(input, line)) {
+        ++line_number;
+        if (line.empty()) continue;
+        const auto r = parse_pipe_line(line);
+        if (r.size() < 13) throw std::runtime_error("lineitem row " + std::to_string(line_number) + " has fewer than 13 columns");
+        columns.part_key.push_back(parse_number<int>(r[1], "l_partkey"));
+        columns.quantity.push_back(parse_number<double>(r[4], "l_quantity"));
+        columns.extended_price.push_back(parse_number<double>(r[5], "l_extendedprice"));
+        columns.discount.push_back(parse_number<double>(r[6], "l_discount"));
+        columns.tax.push_back(parse_number<double>(r[7], "l_tax"));
+        columns.return_flag.push_back(r[8]);
+        columns.line_status.push_back(r[9]);
+        columns.ship_date.push_back(r[10]);
     }
-    return c;
+    return columns;
 }
 
 std::vector<Part> load_parts(const std::filesystem::path& file) {
-    const auto rows = read_pipe_file(file);
+    std::ifstream input(file);
+    if (!input) throw std::runtime_error("cannot open data file: " + file.string());
     std::vector<Part> parts;
-    parts.reserve(rows.size());
-    for (const auto& r : rows) {
-        if (r.size() < 5) throw std::runtime_error("part row has fewer than 5 columns");
+    std::string line;
+    std::size_t line_number = 0;
+    while (std::getline(input, line)) {
+        ++line_number;
+        if (line.empty()) continue;
+        const auto r = parse_pipe_line(line);
+        if (r.size() < 5) throw std::runtime_error("part row " + std::to_string(line_number) + " has fewer than 5 columns");
         parts.push_back({parse_number<int>(r[0], "p_partkey"), r[4]});
     }
     return parts;
