@@ -22,7 +22,7 @@ def export_tbl(connection: duckdb.DuckDBPyConnection, query: str, destination: P
         "w", encoding="utf-8", newline=""
     ) as target:
         for line in source:
-            target.write(line.rstrip("\\r\\n") + "|\\n")
+            target.write(line.rstrip("\r\n") + "|\n")
     raw_path.unlink()
 
 
