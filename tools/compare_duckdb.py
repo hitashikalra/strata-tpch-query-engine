@@ -63,6 +63,8 @@ def main() -> int:
                    "--threads", str(args.threads)]
         output = subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip().splitlines()
         reference = con.execute(sql).fetchall()
+        print(f"{query_name} Strata output: {output}")
+        print(f"{query_name} DuckDB reference: {reference}")
         before = len(failures)
         if query_name == "Q1":
             actual_rows = [line.split("|") for line in output[1:]]
